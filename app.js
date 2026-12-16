@@ -84,16 +84,48 @@ function onSwitch(id, change) {
     }
 }
 
-// Keep the physical markings on the sleeve and the keypad in both display modes.
-const colors = {
-    standard: ['red', 'blue', 'yellow', 'black', 'green', 'white', 'gray'],
-    olympic: ['red', 'blue', 'yellow', 'green', 'white', 'black', 'gray']
+// Representative iron plate profiles in mm, keyed by the weight stamped on the plate.
+const profiles = {
+    standard: {
+        45:  { color: 'red',    diameter: 450, thickness: 50 },
+        35:  { color: 'blue',   diameter: 360, thickness: 35 },
+        25:  { color: 'yellow', diameter: 276, thickness: 35 },
+        15:  { color: 'black',  diameter: 250, thickness: 30 },
+        10:  { color: 'green',  diameter: 229, thickness: 20 },
+        5:   { color: 'white',  diameter: 190, thickness: 15 },
+        2.5: { color: 'gray',   diameter: 160, thickness: 12 }
+    },
+    olympic: {
+        25:   { color: 'red',    diameter: 450, thickness: 27 },
+        20:   { color: 'blue',   diameter: 450, thickness: 22 },
+        15:   { color: 'yellow', diameter: 400, thickness: 18 },
+        10:   { color: 'green',  diameter: 325, thickness: 15 },
+        5:    { color: 'white',  diameter: 228, thickness: 21 },
+        2.5:  { color: 'black',  diameter: 190, thickness: 15 },
+        1.25: { color: 'gray',   diameter: 160, thickness: 12 }
+    }
 };
+
+// A slight view from the sleeve end shows the machined edge and face of each disc.
+function drawDisc({ color, diameter, thickness }, x) {
+    const r = diameter / 2;
+    const depth = r * 0.18;
+    const outline = `M0 ${-r}h${thickness}a${depth} ${r} 0 0 1 0 ${diameter}h${-thickness}a${depth} ${r} 0 0 1 0 ${-diameter}Z`;
+    return `<g class="${color}" transform="translate(${x} 0)" fill="var(--plate)">
+        <path d="${outline}" stroke="var(--edge)" stroke-width="4"/>
+        <path d="${outline}" fill="url(#rubber)"/>
+        <g transform="translate(${thickness} 0) scale(.18 1)">
+            <circle r="${r}" stroke="var(--edge)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            <circle r="${r - 12}" fill="#000" fill-opacity=".12" stroke="#fff" stroke-opacity=".35" stroke-width="5"/>
+            <circle r="39" fill="url(#steel)" stroke="#0005" stroke-width="4"/>
+        </g>
+    </g>`;
+}
 
 function renderSleeve() {
     const { weights, unit } = equipment();
-    const groups = weights.map((w, i) => ({
-        w, count: countFor(state.plates, w), color: colors[state.plateType][i]
+    const groups = weights.map(w => ({
+        w, count: countFor(state.plates, w), ...profiles[state.plateType][w]
     })).filter(group => group.count);
 
     const recipe = byId('recipe');
@@ -107,27 +139,24 @@ function renderSleeve() {
     }
     if (groups.length) recipe.append(unitLabel(unit));
 
-    // Collapse very large stacks to one labelled block per size.
-    const compact = state.plates.length > 8;
-    const slots = compact ? groups.length : state.plates.length;
-    const width = Math.min(40, 252 / slots);
-    let x = 100;
+    const women = state.bar === 'women';
+    const length = women ? 320 : 415;
+    byId('shaft').setAttribute('transform', `scale(1 ${women ? 25 / 28 : 1})`);
+    byId('end-cap').setAttribute('transform', `translate(${length} 0)`);
+
+    // Keep normal stacks at true scale. For loads longer than the sleeve,
+    // show one disc per size and leave exact counts in the per-side key.
+    const compact = groups.reduce((sum, g) => sum + g.count * g.thickness, 0) > length;
+    let x = 0;
     const svg = [];
-    for (const { w, count, color } of groups) {
-        const height = Math.max(46, 100 * Math.sqrt(w / weights[0]));
-        const y = (108 - height) / 2;
-        for (let i = 0; i < (compact ? 1 : count); i++) {
-            const label = compact ? count + '×' : w;
-            const font = String(label).length > 3 ? 11 : 15;
-            svg.push(`<g class="${color}" transform="translate(${x} ${y})">
-                <rect width="${width - 3}" height="${height}" rx="5" fill="var(--plate)" stroke="var(--edge)"/>
-                <path d="M4 5h${width - 11}" stroke="#fff" opacity=".36" stroke-width="2"/>
-                <path d="M4 ${height - 5}h${width - 11}" stroke="#000" opacity=".18" stroke-width="2"/>
-                <text x="${(width - 3) / 2}" y="${height / 2}" font-size="${font}" fill="var(--ink)" text-anchor="middle" dy=".35em">${label}</text>
-            </g>`);
-            x += width;
+    for (const group of groups) {
+        for (let i = 0; i < (compact ? 1 : group.count); i++) {
+            svg.push(drawDisc(group, x));
+            x += group.thickness;
         }
     }
+    byId('sleeve').setAttribute('x', x);
+    byId('sleeve').setAttribute('width', length - x);
     byId('plate-group').innerHTML = svg.join('');
 }
 
@@ -146,9 +175,9 @@ function plateButtons() {
     const clear = byId('clear-btn');
     grid.replaceChildren(clear);
     byId('plates-label').textContent = `Plate pairs · ${unitLabel(unit)}`;
-    weights.forEach((w, i) => {
+    weights.forEach(w => {
         const pair = document.createElement('div');
-        pair.className = 'pair ' + colors[state.plateType][i];
+        pair.className = 'pair ' + profiles[state.plateType][w].color;
         const add = document.createElement('button');
         const remove = document.createElement('button');
         add.className = 'plate-btn';

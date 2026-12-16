@@ -1,5 +1,5 @@
 // Increment for each release so the HTML and scripts update as a single set.
-const cacheName = 'barcalc-v8';
+const cacheName = 'barcalc-v9';
 const assets = [
     './', './index.html', './style.css', './calculator.js', './app.js',
     './manifest.json', './icon-192.png', './icon-512.png'

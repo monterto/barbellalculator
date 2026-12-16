@@ -5,7 +5,7 @@ A mobile-friendly plate calculator with no build step or runtime dependencies. O
 ## Gym use
 
 - Enter the **total** you want, including the bar, and press **Load**. You can also tap a weight to add one plate to each side. The minus below removes one pair.
-- Read **Per side** from the collar outward. The drawing shows one sleeve. For more than eight pairs it groups the plates by size, with counts in the drawing.
+- Read **Per side** from the collar outward. The drawing uses representative iron plate dimensions and a 50 mm sleeve. When the stack exceeds the illustrated sleeve length, it shows one disc per size. The per-side list always shows the actual counts.
 - Switch **lb / kg** to convert the display. The main plate labels always match the markings on the equipment. Changing the equipment in Settings resets the plates.
 - Settings also lets you select or save a bar, adjust precision and theme, and enter your inventory. Count plates individually. Three identical plates give you one usable pair.
 - **Undo** reverses up to 20 plate edits, including Clear bar, in the current session. Equipment and inventory changes clear this history.

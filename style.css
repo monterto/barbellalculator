@@ -60,7 +60,7 @@ h2 { font-size: .76rem; font-weight: 750; letter-spacing: .075em; color: var(--s
 #unit-label { font-size: .41em; letter-spacing: -.045em; color: var(--accent); }
 .breakdown { text-align: right; font-size: .85rem; font-weight: 650; line-height: 1.7; max-width: 46%; overflow-wrap: anywhere; }
 #added { font-weight: 500; color: var(--secondary); }
-#barbell-viz { display: block; width: 100%; height: clamp(84px, 15svh, 130px); margin: 10px auto 14px; font-weight: 800; }
+#barbell-viz { display: block; width: 100%; height: clamp(116px, 21svh, 194px); margin: 6px auto 10px; font-weight: 800; }
 .summary { border-top: 1px solid var(--line); padding: 12px 0; font-size: .9rem; }
 .summary h2, .summary strong { flex-shrink: 0; }
 #recipe { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; font-size: .82rem; color: var(--secondary); }
@@ -84,6 +84,9 @@ input::placeholder { color: var(--secondary); font-weight: 400; font-size: .94re
 .green { --plate: #147955; }
 .white { --plate: #fafbfb; --ink: #161d1b; }
 .black { --plate: #272930; }
+:root[data-theme="dark"] .black { --plate: #101218; --edge: #c1cbd7; }
+:root[data-theme="dark"] .black .plate-btn { border-width: 2px; }
+:root[data-theme="dark"] #recipe .black::before { border-width: 2px; }
 .gray { --plate: #586070; }
 .pair { display: grid; grid-template-rows: 1fr auto; gap: 2px; }
 .plate-btn {
@@ -138,7 +141,7 @@ dialog input { background: var(--bg); padding: 10px; border: 1px solid var(--lin
     .weight { font-size: 2.7rem; }
     .breakdown { font-size: .77rem; }
     .summary { padding: 9px 0; }
-    #barbell-viz { margin-block: 5px; height: 78px; }
+    #barbell-viz { margin-block: 5px; height: clamp(96px, 20svh, 156px); }
     #target-form { padding: 5px 5px 5px 10px; gap: 2px; margin-top: 8px; }
     #target-form label { font-size: .8rem; }
     #target-weight-input { padding: 6px; }

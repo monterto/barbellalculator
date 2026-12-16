@@ -41,25 +41,36 @@
                     <div id="added"></div>
                 </div>
             </div>
-            <svg id="barbell-viz" viewBox="0 0 360 108" aria-hidden="true">
+            <svg id="barbell-viz" viewBox="-540 -240 1000 480" aria-hidden="true">
                 <defs>
                     <linearGradient id="steel" x2="0" y2="1">
                         <stop stop-color="#747e89"/><stop offset=".24" stop-color="#f7fafc"/>
                         <stop offset=".47" stop-color="#b5bdc5"/><stop offset=".78" stop-color="#6f7884"/>
                         <stop offset="1" stop-color="#abb4ba"/>
                     </linearGradient>
-                    <pattern id="knurl" width="4" height="4" patternUnits="userSpaceOnUse">
-                        <path d="M0 0l4 4m-4 0 4-4" stroke="#343c44" stroke-opacity=".45" stroke-width=".7"/>
+                    <pattern id="knurl" width="8" height="8" patternUnits="userSpaceOnUse">
+                        <path d="M0 0l8 8m-8 0 8-8" stroke="#343c44" stroke-opacity=".48" stroke-width="1.5"/>
                     </pattern>
+                    <linearGradient id="rubber" x2="0" y2="1">
+                        <stop stop-opacity=".22"/><stop offset=".12" stop-color="#fff" stop-opacity=".26"/>
+                        <stop offset=".4" stop-opacity="0"/><stop offset=".82" stop-opacity=".25"/>
+                        <stop offset=".95" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-opacity=".35"/>
+                    </linearGradient>
                 </defs>
                 <g fill="url(#steel)">
-                    <rect x="0" y="48" width="100" height="12" rx="2"/>
-                    <rect x="3" y="48" width="69" height="12" fill="url(#knurl)"/>
-                    <rect x="94" y="43" width="262" height="22" rx="3"/>
-                    <rect x="82" y="31" width="15" height="46" rx="3"/>
-                    <path d="M86 32v44m263-33v22m3-22v22" stroke="#343c44" stroke-opacity=".48"/>
+                    <g id="shaft">
+                        <rect x="-540" y="-14" width="510" height="28" rx="3"/>
+                        <path d="M-540-14h310v28h-310zm326 0h112v28h-112z" fill="url(#knurl)"/>
+                    </g>
+                    <rect x="-50" y="-40" width="50" height="80" rx="6"/>
+                    <path d="M-41-40v80m34-80v80" stroke="#424950" stroke-width="3" opacity=".55"/>
                 </g>
                 <g id="plate-group"></g>
+                <rect id="sleeve" y="-25" width="415" height="50" fill="url(#steel)"/>
+                <g id="end-cap">
+                    <path d="M-19-25v50m10-50v50" stroke="#454e58" stroke-width="3"/>
+                    <ellipse rx="5" ry="25" fill="#59626a" stroke="#a6b0b9" stroke-width="3"/>
+                </g>
             </svg>
             <div class="row summary">
                 <h2>Per side</h2>
