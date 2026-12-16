@@ -5,8 +5,8 @@
     "scope": ".",
     "display": "standalone",
     "orientation": "portrait",
-    "background_color": "#121212",
-    "theme_color": "#1a73e8",
+    "background_color": "#111514",
+    "theme_color": "#111514",
     "description": "Calculate and visualize barbell loading.",
     "icons": [
       {

@@ -1,189 +1,138 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Barbell Calculator</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1a73e8">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="theme-color" content="#111514">
+    <script defer src="calculator.js"></script>
+    <script defer src="app.js"></script>
 </head>
-<body class="dark">
-    <button id="settings-btn" class="floating-settings-btn" aria-label="Open settings">⚙️</button>
-
+<body>
     <main>
-        <div class="viz-card">
-            <div class="bar-type-label" id="bar-type-label" aria-live="polite"></div>
-            <div class="stats-overlay">
-                <div class="added-weight-display">
-                    <span class="added-value" id="side-weight" aria-live="polite">-</span>
-                    <span class="added-label">total added</span>
+        <header>
+            <h1>
+                <svg aria-hidden="true" viewBox="0 0 36 28" fill="currentColor">
+                    <path d="M0 12h36v4H0zM4 6h4v16H4zm24 0h4v16h-4zM10 2h5v24h-5zm11 0h5v24h-5z"/>
+                </svg>
+                Barbell
+            </h1>
+            <div class="switch" id="display" role="group" aria-label="Display unit">
+                <button data-value="lbs">lb</button><button data-value="kg">kg</button>
+            </div>
+            <button id="settings-btn" class="icon" aria-label="Settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>
+                </svg>
+            </button>
+        </header>
+
+        <section class="load" aria-label="Current load">
+            <div class="row">
+                <div aria-live="polite" aria-atomic="true">
+                    <h2 id="total-heading">Total weight</h2>
+                    <div class="weight"><span id="total-weight"></span> <span id="unit-label"></span></div>
                 </div>
-                <div class="total-weight-display">
-                    <span class="total-value" id="total-weight" aria-live="polite">-</span>
-                    <span class="total-unit" id="unit-label">lbs</span>
-                    <span class="total-label">Total Weight</span>
+                <div class="breakdown">
+                    <div id="bar-type-label"></div>
+                    <div id="added"></div>
                 </div>
             </div>
-            <svg id="barbell-viz" viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg">
-                <g id="bar-static-parts">
-                    <rect x="20" y="130" width="380" height="20" rx="2" fill="#888" />
-                    <rect id="collar-left" x="120" y="95" width="15" height="90" rx="2" fill="#666" />
+            <svg id="barbell-viz" viewBox="0 0 360 108" aria-hidden="true">
+                <defs>
+                    <linearGradient id="steel" x2="0" y2="1">
+                        <stop stop-color="#747e89"/><stop offset=".24" stop-color="#f7fafc"/>
+                        <stop offset=".47" stop-color="#b5bdc5"/><stop offset=".78" stop-color="#6f7884"/>
+                        <stop offset="1" stop-color="#abb4ba"/>
+                    </linearGradient>
+                    <pattern id="knurl" width="4" height="4" patternUnits="userSpaceOnUse">
+                        <path d="M0 0l4 4m-4 0 4-4" stroke="#343c44" stroke-opacity=".45" stroke-width=".7"/>
+                    </pattern>
+                </defs>
+                <g fill="url(#steel)">
+                    <rect x="0" y="48" width="100" height="12" rx="2"/>
+                    <rect x="3" y="48" width="69" height="12" fill="url(#knurl)"/>
+                    <rect x="94" y="43" width="262" height="22" rx="3"/>
+                    <rect x="82" y="31" width="15" height="46" rx="3"/>
+                    <path d="M86 32v44m263-33v22m3-22v22" stroke="#343c44" stroke-opacity=".48"/>
                 </g>
                 <g id="plate-group"></g>
             </svg>
-        </div>
-
-        <div class="target-input-card">
-            <label>Target Weight</label>
-            <div class="input-group">
-                <input type="number" id="target-weight-input" placeholder="Enter Weight" inputmode="decimal">
-                <button id="calc-btn">Load</button>
+            <div class="row summary">
+                <h2>Per side</h2>
+                <div id="recipe"></div>
+                <strong id="side-weight"></strong>
             </div>
-            <p id="calc-note" class="calc-note" aria-live="polite"></p>
-        </div>
+        </section>
 
-        <button id="clear-btn">Clear Bar</button>
+        <form id="target-form" novalidate>
+            <label for="target-weight-input">Target <span id="target-unit"></span></label>
+            <input type="number" id="target-weight-input" placeholder="Enter weight" inputmode="decimal" step="any" min="0" enterkeyhint="go">
+            <button class="primary" id="calc-btn">Load <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </form>
+        <p id="calc-note" role="status"></p>
 
-        <div class="controls-grid" id="controls-grid"></div>
+        <section aria-label="Manual loading">
+            <div class="row tools">
+                <h2 id="plates-label"></h2>
+                <button id="undo-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg>Undo</button>
+            </div>
+            <div id="controls-grid">
+                <button id="clear-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>
+                    Clear bar
+                </button>
+            </div>
+        </section>
     </main>
 
-    <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="settings-title">Settings</h3>
-                <button id="close-modal" class="modal-close-btn" aria-label="Close settings">&times;</button>
-            </div>
-            <div class="setting-item">
-                <label>
-                    Plate & Barbell Type
-                    <button class="info-btn" id="plate-type-info-btn" aria-label="More information about plate and barbell types">i</button>
-                </label>
-                <div class="segmented-control">
-                    <button class="plate-type-select" data-plate-type="standard">Standard</button>
-                    <button class="plate-type-select" data-plate-type="olympic">Olympic</button>
-                </div>
-            </div>
-            <div class="setting-item">
-                <label>
-                    Display Units
-                    <button class="info-btn" id="display-unit-info-btn" aria-label="More information about display units">i</button>
-                </label>
-                <div class="segmented-control">
-                    <button class="display-unit-select" data-display-unit="lbs">lbs</button>
-                    <button class="display-unit-select" data-display-unit="kg">kg</button>
-                </div>
-            </div>
-            <div class="setting-item">
-                <label>Select Barbell</label>
-                
-                <div class="bar-category-header">
-                    STANDARD BARBELLS
-                    <button class="info-btn" id="standard-bar-info-btn" aria-label="More information about standard barbells">i</button>
-                </div>
-                <div class="bar-selection-list">
-                    <div class="bar-option" data-bar="men">
-                        <div class="radio-circle"></div>
-                        <div class="bar-info">
-                            <span class="bar-name">Men's</span>
-                            <span class="bar-weight">45 lbs / 20 kg</span>
-                        </div>
-                    </div>
-                    <div class="bar-option" data-bar="women">
-                        <div class="radio-circle"></div>
-                        <div class="bar-info">
-                            <span class="bar-name">Women's</span>
-                            <span class="bar-weight">33 lbs / 15 kg</span>
-                        </div>
-                    </div>
-                    <div class="bar-option" data-bar="zero">
-                        <div class="radio-circle"></div>
-                        <div class="bar-info">
-                            <span class="bar-name">No Bar</span>
-                            <span class="bar-weight">0 lbs / 0 kg</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="bar-category-header bar-category-header-spaced">
-                    CUSTOM BARBELLS
-                    <button class="info-btn" id="custom-bar-info-btn" aria-label="More information about custom barbells">i</button>
-                </div>
-                <div id="custom-bar-list" class="bar-selection-list"></div>
-                <button id="add-custom-bar-btn" class="add-custom-bar-btn">
-                    <span class="plus-icon">+</span>
-                    <span>Add Custom Bar</span>
-                </button>
-            </div>
-            <div class="setting-item">
-                <label>
-                    Higher Precision
-                    <button class="info-btn" id="precision-info-btn" aria-label="More information about precision modes">i</button>
-                </label>
-                <div class="segmented-control">
-                    <button class="precision-select" data-precision="false">Off</button>
-                    <button class="precision-select" data-precision="true">On</button>
-                </div>
-            </div>
-            <div class="setting-item">
-                <button class="collapsible-header" id="inventory-toggle">
-                    <span>Plate Inventory (Total)</span>
-                    <span class="toggle-icon">▼</span>
-                </button>
-                <div id="inventory-section" class="collapsible-content hidden">
-                    <div id="inventory-list" class="inventory-grid"></div>
-                </div>
-            </div>
-            <div class="setting-item">
-                <label>Theme</label>
-                <div class="segmented-control">
-                    <button class="theme-select" data-theme="light">Light</button>
-                    <button class="theme-select" data-theme="dark">Dark</button>
-                </div>
-            </div>
+    <dialog id="settings-modal" aria-labelledby="settings-title">
+        <div class="row">
+            <h2 id="settings-title">Settings</h2>
+            <button class="icon close" aria-label="Close settings" autofocus>×</button>
         </div>
-    </div>
-
-    <!-- Custom Bar Modal -->
-    <div id="custom-bar-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="custom-bar-title">
-        <div class="modal-content custom-bar-modal-content">
-            <div class="modal-header">
-                <h3 id="custom-bar-title">Add Custom Bar</h3>
-                <button id="close-custom-bar-modal" class="modal-close-btn" aria-label="Close custom bar dialog">&times;</button>
-            </div>
-            <div class="custom-bar-form">
-                <div class="form-group">
-                    <label for="custom-bar-name-input">Bar Name</label>
-                    <input type="text" id="custom-bar-name-input" placeholder="e.g., Trap Bar" maxlength="20" aria-required="true">
-                </div>
-                <div class="form-group">
-                    <label for="custom-bar-weight-input">Weight</label>
-                    <input type="number" id="custom-bar-weight-input" placeholder="Enter weight" inputmode="decimal" step="0.1" aria-required="true">
-                </div>
-                <div class="form-group">
-                    <label>Unit</label>
-                    <div class="segmented-control" role="radiogroup" aria-label="Weight unit">
-                        <button class="custom-bar-unit-select" data-unit="lbs" role="radio" aria-checked="false">LBS</button>
-                        <button class="custom-bar-unit-select" data-unit="kg" role="radio" aria-checked="false">KG</button>
-                    </div>
-                </div>
-                <button id="save-custom-bar-modal" class="save-custom-bar-btn">Save Custom Bar</button>
-            </div>
+        <h3>Equipment</h3>
+        <div class="switch" id="equipment" role="group" aria-label="Equipment">
+            <button data-value="standard">Standard · lb</button>
+            <button data-value="olympic">Olympic · kg</button>
         </div>
-    </div>
-
-    <!-- Info Dialog -->
-    <div id="info-dialog" class="info-dialog hidden" role="alertdialog" aria-modal="true" aria-labelledby="info-dialog-title">
-        <div class="info-dialog-content">
-            <div class="info-dialog-header">
-                <h4 id="info-dialog-title">Information</h4>
-                <button id="close-info-dialog" class="dialog-close-btn" aria-label="Close information dialog">&times;</button>
-            </div>
-            <div id="info-dialog-message" class="info-dialog-message"></div>
-            <button id="info-dialog-ok" class="info-dialog-ok-btn">Got it</button>
+        <p>Changing equipment clears the plates. Switch lb and kg on the main screen to convert the same load.</p>
+        <h3>Bar weight</h3>
+        <div id="bars"></div>
+        <button id="add-custom-bar-btn">+ Add custom bar</button>
+        <details>
+            <summary>Plate inventory</summary>
+            <p>Count individual plates on both sides combined. Only complete pairs can be loaded.</p>
+            <div id="inventory-list"></div>
+        </details>
+        <label class="row precision">
+            <span>Higher precision</span>
+            <input id="precision" type="checkbox">
+        </label>
+        <p>Show conversions to 0.1 instead of the nearest 0.5 lb or 0.25 kg. Loading always uses the unrounded weight.</p>
+        <h3>Theme</h3>
+        <div class="switch" id="theme" role="group" aria-label="Theme">
+            <button data-value="light">Light</button><button data-value="dark">Dark</button>
         </div>
-    </div>
+        <button class="primary close">Done</button>
+    </dialog>
 
-    <script src="app.js"></script>
+    <dialog id="custom-bar-modal" aria-labelledby="custom-bar-title">
+        <div class="row">
+            <h2 id="custom-bar-title">Add custom bar</h2>
+            <button class="icon close" aria-label="Close custom bar">×</button>
+        </div>
+        <form id="custom-form">
+            <label>Name<input id="custom-name" required maxlength="20" placeholder="Trap bar" autofocus></label>
+            <label>Weight<input id="custom-weight" type="number" inputmode="decimal" min="0.1" max="1000" step="0.01" required></label>
+            <div class="switch" id="custom-unit" role="group" aria-label="Custom bar unit">
+                <button type="button" data-value="lbs">lb</button><button type="button" data-value="kg">kg</button>
+            </div>
+            <button class="primary">Save and select</button>
+        </form>
+    </dialog>
 </body>
 </html>
